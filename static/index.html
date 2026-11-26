@@ -1,0 +1,80 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AI Market Signal Trial</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#edf2f7;font-family:system-ui,Arial;padding:18px}
+main{max-width:600px;margin:auto}
+.card{background:#172235;border:1px solid #2b3a52;border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:23px}
+small,.muted{color:#a9b7ca}
+.signal{font-size:42px;font-weight:800;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#101a2b;padding:12px;border-radius:12px}
+.metric b{display:block;font-size:20px;margin-top:5px}
+button{background:#2b70e4;color:white;border:0;border-radius:10px;padding:12px 16px;font-size:16px}
+.warn{font-size:13px;line-height:1.6;color:#ffd98b}
+.error{color:#ff9d9d}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+<small>TRIAL • ANDROID DASHBOARD</small>
+<h1>Quotex AI Signal Assistant</h1>
+<p class="muted">Live market analysis • 1-minute candles • EUR/USD</p>
+<div id="signal" class="signal">WAIT</div>
+<div id="status" class="muted">ডেটা লোড হচ্ছে...</div>
+<p>Model score: <b id="confidence">—</b></p>
+<button onclick="loadSignal()">Refresh signal</button>
+<p id="updated"></p>
+</div>
+<div class="card">
+<h3>Technical indicators</h3>
+<div class="grid">
+<div class="metric">RSI 14<b id="rsi">—</b></div>
+<div class="metric">EMA 9<b id="ema9">—</b></div>
+<div class="metric">EMA 21<b id="ema21">—</b></div>
+<div class="metric">MACD<b id="macd">—</b></div>
+<div class="metric">Last close<b id="close">—</b></div>
+<div class="metric">Candle time<b id="candle">—</b></div>
+</div>
+</div>
+<div class="card warn">
+<b>ঝুঁকি সতর্কতা</b><br>
+এই স্কোর জেতার সম্ভাবনা নয়। Twelve Data-এর EUR/USD ডেটা Quotex-এর OTC বা নিজস্ব কোটের সমান নয়। এটি শুধু শেখা ও পেপার-টেস্টের জন্য।
+</div>
+</main>
+<script>
+async function loadSignal(){
+const status=document.getElementById('status');
+status.textContent='ডেটা সংগ্রহ হচ্ছে...';
+try{
+const r=await fetch('/api/signal');
+const d=await r.json();
+document.getElementById('signal').textContent=d.signal||'WAIT';
+document.getElementById('confidence').textContent=(d.confidence_score??'—')+'%';
+document.getElementById('rsi').textContent=d.rsi14??'—';
+document.getElementById('ema9').textContent=d.ema9??'—';
+document.getElementById('ema21').textContent=d.ema21??'—';
+document.getElementById('macd').textContent=d.macd??'—';
+document.getElementById('close').textContent=d.last_close??'—';
+document.getElementById('candle').textContent=d.candle_time??'—';
+document.getElementById('updated').textContent=d.updated_at?'Updated: '+new Date(d.updated_at).toLocaleString():'';
+status.textContent=d.error||d.notice||'ডেটা আপডেট হয়েছে';
+status.className=d.error?'error':'muted';
+}catch(e){
+status.textContent='Server connection error: '+e;
+status.className='error';
+}
+}
+loadSignal();
+setInterval(loadSignal,60000);
+</script>
+</body>
+</html>
